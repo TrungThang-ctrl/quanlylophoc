@@ -1,0 +1,113 @@
+﻿@using quanlylophoc.Models
+@model SubjectClass
+
+@{
+    ViewData["Title"] = "Quản lý Bảng Điểm";
+
+    bool isTeacher = User.IsInRole("Teacher");
+}
+
+<div class="container mt-4 mb-5">
+    
+    @if (!isTeacher)
+    {
+        <div class="alert alert-warning shadow-sm border-0 d-flex align-items-center mb-4">
+            <i class="bi bi-shield-lock-fill fs-4 me-3 text-warning"></i>
+            <div>
+                <h6 class="fw-bold mb-0">Chế độ chỉ xem (Read-Only)</h6>
+                <small>Bạn đang đăng nhập bằng tài khoản Quản trị viên. Chỉ có Giáo viên phụ trách mới có quyền sửa điểm.</small>
+            </div>
+        </div>
+    }
+
+    <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+        <div class="card-header text-white py-3" style="background: linear-gradient(135deg, #0A4297, #2980b9);">
+            <h4 class="mb-0 fw-bold"><i class="bi bi-journal-text me-2"></i>Bảng điểm: @Model.SubjectClassName</h4>
+        </div>
+        
+        <div class="card-body p-4">
+            <div class="mb-4">
+                <span class="badge bg-info text-dark fs-6 me-2"><i class="bi bi-book me-1"></i> Môn: @Model.Subject?.SubjectName</span>
+                <span class="badge bg-secondary fs-6"><i class="bi bi-geo-alt me-1"></i> Phòng: @Model.Room</span>
+            </div>
+
+            <form asp-action="UpdateGrades" method="post">
+                @* Bắt buộc có để chống lỗi 400 Bad Request *@
+                @Html.AntiForgeryToken()
+                
+                <input type="hidden" name="classId" value="@Model.Id" />
+                
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered align-middle mb-0">
+                        <thead class="table-light text-center">
+                            <tr>
+                                <th>MSSV</th>
+                                <th>Họ Tên</th>
+                                <th width="20%">Điểm Quá Trình</th>
+                                <th width="20%">Điểm Thi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Students != null && Model.Students.Any())
+                            {
+                                for (int i = 0; i < Model.Students.Count; i++)
+                                {
+                                    var student = Model.Students.ElementAt(i);
+                                    var grade = (ViewBag.Grades as List<Grade>)?.FirstOrDefault(g => g.StudentId == student.Id);
+                                    
+                                    <tr>
+                                        <td class="text-center fw-bold text-primary">@student.StudentCode</td>
+                                        <td class="fw-medium">@student.FullName</td>
+                                        
+                                        <input type="hidden" name="updatedGrades[@i].StudentId" value="@student.Id" />
+                                        
+                                        <td>
+                                            @* NẾU LÀ ADMIN: Thêm thuộc tính readonly và đổi màu nền thành xám (bg-light) *@
+                                            <input type="number" step="0.1" name="updatedGrades[@i].ProgressScore"
+                                                   value="@grade?.ProgressScore"
+                                                   class="form-control text-center fw-bold text-primary @(!isTeacher ? "bg-light text-muted" : "")"
+                                                   min="0" max="10"
+                                            @(!isTeacher ? "readonly" : "") />
+                                        </td>
+                                        <td>
+                                            <input type="number" step="0.1" name="updatedGrades[@i].ExamScore"
+                                                   value="@grade?.ExamScore"
+                                                   class="form-control text-center fw-bold text-danger @(!isTeacher ? "bg-light text-muted" : "")"
+                                                   min="0" max="10"
+                                            @(!isTeacher ? "readonly" : "") />
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-5">
+                                        <i class="bi bi-inbox fs-1 d-block mb-2 text-light"></i>
+                                        Lớp học này chưa có sinh viên nào.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <hr class="my-4 text-muted" />
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4 py-2 fw-bold shadow-sm">
+                        <i class="bi bi-arrow-left me-2"></i>Quay lại TKB
+                    </a>
+
+                    @* NẾU LÀ GIÁO VIÊN: Mới hiển thị nút lưu bảng điểm *@
+                    @if (isTeacher)
+                    {
+                        <button type="submit" class="btn btn-primary px-5 py-2 fw-bold shadow-sm" style="background: linear-gradient(135deg, #0A4297, #2980b9); border: none;">
+                            <i class="bi bi-floppy me-2"></i>Lưu Bảng Điểm
+                        </button>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

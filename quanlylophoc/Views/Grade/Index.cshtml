@@ -1,0 +1,51 @@
+﻿@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Bảng Điểm Sinh Viên";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Bảng Điểm Hệ Thống</h2>
+
+    @if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
+    {
+        <a asp-action="Create" class="btn btn-success mb-3">Nhập Điểm Mới</a>
+    }
+
+    <table class="table table-bordered table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Tên Sinh Viên</th>
+                <th>Tên Môn Học</th>
+                <th>Điểm Số</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td class="fw-bold">@item.StudentName</td>
+                    <td>@item.SubjectName</td>
+                    <td>
+                        @if (item.Score >= 5)
+                        {
+                            <span class="badge bg-success fs-6">@item.Score</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger fs-6">@item.Score</span>
+                        }
+                    </td>
+                    <td>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" onclick="return confirm('Bạn có chắc muốn xóa cột điểm này?');">Xóa</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

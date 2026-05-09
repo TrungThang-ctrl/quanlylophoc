@@ -1,0 +1,48 @@
+﻿@model IEnumerable<quanlylophoc.Models.Student>
+@{
+    ViewData["Title"] = "Danh sách Sinh viên";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Quản lý Sinh viên</h2>
+
+    @if (User.IsInRole("Admin") || User.IsInRole("Teacher"))
+    {
+        <p>
+            <a asp-action="Create" class="btn btn-success">Thêm Sinh Viên Mới</a>
+        </p>
+    }
+
+    <table class="table table-bordered table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Mã Sinh Viên</th>
+                <th>Họ và Tên</th>
+                <th>Mã Lớp (ClassId)</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.StudentCode</td>
+                    <td>@item.FullName</td>
+                    <td>@item.ClassId</td>
+                    <td>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" onclick="return confirm('Bạn có chắc chắn muốn xóa sinh viên này không?');">Xóa</a>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Chỉ xem</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,174 @@
+﻿@using System.Security.Claims
+@model quanlylophoc.Models.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Tổng quan hệ thống";
+
+    // 1. LẤY ROLE TỪ CLAIM TÙY CHỈNH "UserRole"
+    var rawRole = User.Claims.FirstOrDefault(c => c.Type == "UserRole")?.Value;
+    var currentRole = rawRole?.Trim();
+    
+    // 2. TẠO BIẾN BOOLEAN ĐỂ CHECK CHO NHANH
+    bool isAdmin = string.Equals(currentRole, "Admin", StringComparison.OrdinalIgnoreCase);
+    bool isTeacher = string.Equals(currentRole, "Teacher", StringComparison.OrdinalIgnoreCase);
+}
+
+<style>
+    /* Hiệu ứng mờ cho các card bị vô hiệu hóa */
+    .dashboard-card.disabled {
+        cursor: not-allowed;
+        opacity: 0.7;
+        filter: grayscale(0.5);
+        pointer-events: none; /* Ngăn chặn bấm vào link */
+    }
+    .welcome-banner {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        border-radius: 20px;
+    }
+    .bg-gradient-primary { background: linear-gradient(45deg, #4e73df, #224abe); }
+    .bg-gradient-success { background: linear-gradient(45deg, #1cc88a, #13855c); }
+    .bg-gradient-info { background: linear-gradient(45deg, #36b9cc, #258391); }
+    .bg-gradient-warning { background: linear-gradient(45deg, #f6c23e, #dda20a); }
+    .animate-fade-in { animation: fadeIn 0.6s ease-in-out; }
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .icon-box { font-size: 2.5rem; opacity: 0.3; }
+</style>
+
+@if (Model == null)
+{
+    <div class="container pt-5 text-center">
+        <div class="alert alert-warning shadow">
+            <i class="bi bi-exclamation-triangle-fill fs-1"></i>
+            <h4 class="mt-3">Không thể tải dữ liệu hệ thống!</h4>
+            <p>Vui lòng kiểm tra lại kết nối Database hoặc Model.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container-fluid pt-4 animate-fade-in">
+        
+        @* Banner chào mừng *@
+        <div class="welcome-banner mb-5 p-4 p-md-5 text-white shadow-sm">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2 class="fw-bold mb-2 display-6">
+                        Xin chào, @(User.Identity.IsAuthenticated ? User.Identity.Name : "Khách")! 👋
+                    </h2>
+                    <p class="mb-0 fs-5 opacity-75">
+                        Vai trò hiện tại: 
+                        <span class="badge bg-light text-primary px-3">
+                            @(isAdmin ? "Quản trị viên" : (isTeacher ? "Giảng viên" : "Sinh viên"))
+                        </span>
+                    </p>
+                </div>
+                <div class="col-md-4 text-md-end mt-4 mt-md-0">
+                    <span class="badge bg-white text-dark px-4 py-2 rounded-pill shadow-sm fs-6">
+                        <i class="bi bi-calendar3 me-2 text-primary"></i> @DateTime.Now.ToString("dd/MM/yyyy")
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            @* CARD SINH VIÊN *@
+            <div class="col-xl-3 col-md-6">
+                <a asp-controller="Student" asp-action="Index"
+                   class="card dashboard-card bg-gradient-primary text-white h-100 @(isAdmin ? "" : "disabled")">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-uppercase fw-bold small mb-2 opacity-75">Tổng sinh viên</div>
+                                <div class="display-5 fw-bold">@Model.TotalStudents</div>
+                            </div>
+                            <div class="icon-box"><i class="bi bi-people-fill"></i></div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            @* CARD LỚP HỌC *@
+            <div class="col-xl-3 col-md-6">
+                <a asp-controller="Class" asp-action="Index"
+                   class="card dashboard-card bg-gradient-success text-white h-100 @(isAdmin ? "" : "disabled")">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-uppercase fw-bold small mb-2 opacity-75">Lớp học hiện tại</div>
+                                <div class="display-5 fw-bold">@Model.TotalClasses</div>
+                            </div>
+                            <div class="icon-box"><i class="bi bi-journal-bookmark-fill"></i></div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            @* CARD MÔN HỌC *@
+            <div class="col-xl-3 col-md-6">
+                <a asp-controller="Subject" asp-action="Index"
+                   class="card dashboard-card bg-gradient-info text-white h-100 @(isAdmin ? "" : "disabled")">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-uppercase fw-bold small mb-2 opacity-75">Môn học đang mở</div>
+                                <div class="display-5 fw-bold">@Model.OpenSubjects</div>
+                            </div>
+                            <div class="icon-box"><i class="bi bi-book-half"></i></div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            @* CARD THÔNG BÁO *@
+            <div class="col-xl-3 col-md-6">
+                <a asp-controller="Home" asp-action="Index" class="card dashboard-card bg-gradient-warning text-white h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-uppercase fw-bold small mb-2 opacity-75">Thông báo mới</div>
+                                <div class="display-5 fw-bold">@Model.NewNotifications</div>
+                            </div>
+                            <div class="icon-box"><i class="bi bi-bell-fill"></i></div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        @* THAO TÁC NHANH *@
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="card shadow-sm border-0 rounded-4">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold text-secondary mb-4">Thao tác nhanh hệ thống</h5>
+                        <div class="d-flex flex-wrap gap-3">
+                            
+                            @if (isAdmin)
+                            {
+                                <a asp-controller="Student" asp-action="Create" class="btn btn-primary px-4 py-2 rounded-pill shadow-sm">
+                                    <i class="bi bi-person-plus-fill me-1"></i> Thêm Sinh Viên
+                                </a>
+                                <a asp-controller="Subject" asp-action="Create" class="btn btn-success px-4 py-2 rounded-pill shadow-sm">
+                                    <i class="bi bi-plus-square-fill me-1"></i> Mở Môn Học
+                                </a>
+                            }
+
+                            @* Cập nhật điểm cho cả Admin và Teacher *@
+                            @if (isAdmin || isTeacher)
+                            {
+                                <a asp-controller="Grade" asp-action="Index" class="btn btn-outline-primary px-4 py-2 rounded-pill shadow-sm">
+                                    <i class="bi bi-pencil-square me-1"></i> Cập nhật Điểm số
+                                </a>
+                            }
+                            
+                            <a asp-controller="Timetable" asp-action="Index" class="btn btn-info text-white px-4 py-2 rounded-pill shadow-sm">
+                                <i class="bi bi-calendar-week-fill me-1"></i>
+                                @(isAdmin ? "Quản lý Thời khóa biểu" : "Xem Thời khóa biểu của tôi")
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

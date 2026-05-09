@@ -1,0 +1,20 @@
+﻿@model quanlylophoc.Models.Class
+@{
+    ViewData["Title"] = "Thêm Lớp Học";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-4">
+            <h2>Thêm Lớp Mới</h2>
+            <form asp-action="Create" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Tên Lớp:</label>
+                    <input asp-for="ClassName" class="form-control" required />
+                </div>
+                <button type="submit" class="btn btn-primary">Lưu Lại</button>
+                <a asp-action="Index" class="btn btn-secondary">Quay về</a>
+            </form>
+        </div>
+    </div>
+</div>

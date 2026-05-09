@@ -1,0 +1,18 @@
+﻿@model quanlylophoc.Models.Grade
+
+<h2>Cập nhật điểm</h2>
+<p>Sinh viên: @Model.Student.FullName</p>
+<p>Môn học: @Model.Subject.SubjectName</p> <!-- Đảm bảo tên cột môn học trong Subject.cs là đúng -->
+
+<form asp-action="EditPoint" method="post">
+    <!-- Gửi ẩn ID của bản ghi Grade -->
+    <input type="hidden" name="id" value="@Model.Id" />
+    
+    <div class="form-group">
+        <label>Điểm số mới</label>
+        <!-- Lưu ý: name="newScore" phải khớp với tham số trong ngoặc của hàm POST ở Controller -->
+        <input type="number" step="0.1" name="newScore" value="@Model.Score" class="form-control" />
+    </div>
+    
+    <button type="submit" class="btn btn-primary mt-2">Lưu điểm</button>
+</form>

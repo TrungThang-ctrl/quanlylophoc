@@ -1,0 +1,94 @@
+﻿@model IEnumerable<quanlylophoc.Models.Grade>
+
+@{
+    ViewData["Title"] = "Kết Quả Học Tập";
+}
+
+<div class="container mt-4 mb-5">
+    <!-- Header -->
+    <div class="card shadow-sm border-0 border-start border-info border-5 mb-4">
+        <div class="card-body">
+            <h3 class="text-info fw-bold mb-0">
+                <i class="bi bi-journal-bookmark-fill me-2"></i> Kết Quả Học Tập Của Tôi
+            </h3>
+        </div>
+    </div>
+
+    <!-- Bảng điểm -->
+    <div class="card shadow border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th>STT</th>
+                            <th class="text-start">Môn Học</th>
+                            <th class="text-start">Giảng Viên</th>
+                            <th>Điểm QT</th>
+                            <th>Điểm Thi</th>
+                            <th class="text-danger">Hệ 10</th>
+                            <th class="text-primary">Hệ 4</th>
+                            <th>Điểm Chữ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            int stt = 1;
+                            foreach (var item in Model)
+                            {
+                                // 1. TÍNH TỔNG KẾT HỆ 10 (50% QT + 50% THI)
+                                double qt = Convert.ToDouble(item.ProgressScore);
+                                double thi = Convert.ToDouble(item.ExamScore);
+                                double tongKetHe10 = Math.Round((qt * 0.5) + (thi * 0.5), 1); // Làm tròn 1 chữ số
+
+                                // 2. QUY ĐỔI SANG HỆ 4 VÀ ĐIỂM CHỮ
+                                string diemChu = "";
+                                double he4 = 0.0;
+                                string badgeColor = "";
+
+                                if (tongKetHe10 >= 9.0) { diemChu = "A+"; he4 = 4.0; badgeColor = "bg-success"; }
+                                else if (tongKetHe10 >= 8.5) { diemChu = "A"; he4 = 3.8; badgeColor = "bg-success"; }
+                                else if (tongKetHe10 >= 8.0) { diemChu = "B+"; he4 = 3.5; badgeColor = "bg-primary"; }
+                                else if (tongKetHe10 >= 7.0) { diemChu = "B"; he4 = 3.0; badgeColor = "bg-primary"; }
+                                else if (tongKetHe10 >= 6.5) { diemChu = "C+"; he4 = 2.5; badgeColor = "bg-info text-dark"; }
+                                else if (tongKetHe10 >= 5.5) { diemChu = "C"; he4 = 2.0; badgeColor = "bg-info text-dark"; }
+                                else if (tongKetHe10 >= 4.0) { diemChu = "D"; he4 = 1.0; badgeColor = "bg-warning text-dark"; }
+                                else { diemChu = "F"; he4 = 0.0; badgeColor = "bg-danger"; }
+
+                                <tr>
+                                    <td>@(stt++)</td>
+                                    <td class="text-start fw-bold text-dark">@item.Subject?.SubjectName</td>
+                                    <td class="text-start">@(item.SubjectClass?.Teacher?.FullName ?? "N/A")</td>
+                                    
+                                    <td>@item.ProgressScore</td>
+                                    <td>@item.ExamScore</td>
+                                    
+                                    <!-- Hệ 10 -->
+                                    <td class="fw-bold text-danger fs-6">@tongKetHe10.ToString("0.0")</td>
+                                    
+                                    <!-- Hệ 4 -->
+                                    <td class="fw-bold text-primary fs-6">@he4.ToString("0.0")</td>
+                                    
+                                    <!-- Điểm Chữ -->
+                                    <td>
+                                        <span class="badge @badgeColor fs-6 px-3 py-2">@diemChu</span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-5">
+                                    <i class="bi bi-folder-x fs-1 d-block mb-2 text-light"></i>
+                                    Bạn chưa có dữ liệu điểm nào trong hệ thống.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
